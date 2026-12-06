@@ -1,0 +1,18 @@
+name: my-build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.0.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: |
+          . $IDF_PATH/export.sh
+          python scripts/build.py bread-compact-wifi --name bread-compact-wifi --zip
+          ls -R releases
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: releases/*
